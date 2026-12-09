@@ -28,4 +28,30 @@ test.describe('Login', () => {
 
     await expect(inventoryPage.cartBadge).toHaveText('1');
   });
+
+  test('usuario bloqueado muestra error', async ({ loginPage }) => {
+    await loginPage.login('locked_out_user', PASS);
+
+    await expect(loginPage.error).toContainText('Sorry, this user has been locked out.');
+  });
+
+  test('usuario vacío muestra error', async ({ loginPage }) => {
+    await loginPage.login('', PASS);
+
+    await expect(loginPage.error).toContainText('Username is required');
+  });
+
+  test('contraseña vacía muestra error', async ({ loginPage }) => {
+    await loginPage.login(USER, '');
+
+    await expect(loginPage.error).toContainText('Password is required');
+  });
+
+  test('cerrar sesión vuelve al login', async ({ page, loginPage, inventoryPage }) => {
+    await loginPage.login(USER, PASS);
+    await inventoryPage.logout();
+
+    await expect(page).toHaveURL('/');
+    await expect(loginPage.loginButton).toBeVisible();
+  });
 });
